@@ -140,6 +140,14 @@
     href="styles.css?v=20261110-3"
   >
 
+<style>
+.hero-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease}
+.hero-image img.is-current{opacity:1}
+.hero-image img.is-leaving{opacity:0;z-index:1}
+.hero-playback{margin-top:18px;color:#fff;background:#17232cdb;border:1px solid #fff9;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+.hero-playback:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.hero-image img{transition:none}}
+</style>
 </head>
 
 
@@ -288,7 +296,11 @@
 
   <section class="hero">
 
-    <div class="hero-image"></div>
+    <div class="hero-image" aria-hidden="true">
+      <img src="assets/images/classroom-day.svg" alt="" width="1000" height="750" style="object-position:54% 64%">
+      <img src="assets/images/classroom-evening.svg" alt="" width="1000" height="750" style="object-position:50% 67%">
+      <img src="assets/images/class-group.svg" alt="" width="1000" height="750" style="object-position:50% 42%">
+    </div>
 
     <div class="hero-overlay"></div>
 
@@ -417,6 +429,10 @@
 
       </div>
 
+      <button type="button" class="hero-playback" hidden>
+  <span data-en="Pause slideshow" data-zh="暂停轮播">Pause slideshow</span>
+  <span hidden data-en="Play slideshow" data-zh="播放轮播">Play slideshow</span>
+</button>
     </div>
 
   </section>
@@ -714,6 +730,52 @@
 <script src="script.js?v=20260826-1"></script>
 
 
+<script>
+(() => {
+  const hero = document.querySelector('.hero');
+  const slides = [...hero.querySelectorAll('.hero-image img')];
+  const button = hero.querySelector('.hero-playback');
+  const [pauseLabel, playLabel] = button.children;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = -1;
+  let paused = motion.matches;
+  let timer;
+
+  function showNext() {
+    for (let offset = 1; offset <= slides.length; offset++) {
+      const next = (current + offset) % slides.length;
+      const image = slides[next];
+      if (!image.complete || !image.naturalWidth || next === current) continue;
+      const previous = slides[current];
+      slides.forEach(slide => slide.classList.remove('is-leaving'));
+      if (previous) {
+        previous.classList.remove('is-current');
+        previous.classList.add('is-leaving');
+      }
+      image.classList.add('is-current');
+      current = next;
+      return;
+    }
+  }
+
+  function schedule() {
+    clearInterval(timer);
+    if (!paused && !document.hidden) timer = setInterval(showNext, 6000);
+    pauseLabel.hidden = paused;
+    playLabel.hidden = !paused;
+  }
+
+  slides.forEach(image => image.addEventListener('load', () => {
+    if (current === -1) showNext();
+  }, { once: true }));
+  button.hidden = false;
+  button.addEventListener('click', () => { paused = !paused; schedule(); });
+  motion.addEventListener('change', () => { paused = motion.matches; schedule(); });
+  document.addEventListener('visibilitychange', schedule);
+  showNext();
+  schedule();
+})();
+</script>
 </body>
 
 </html>
