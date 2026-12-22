@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://qjtt2000.github.io/nordcoasthealthinstitute/sitemap.xml
+Sitemap: https://www.nordcoastusa.com/sitemap.xml
